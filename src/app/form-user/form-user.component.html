@@ -1,0 +1,45 @@
+<h2>Cadastro (Reactive Forms)</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <label>
+    Nome
+    <input type="text" formControlName="nome" />
+    <small *ngIf="f['nome'].invalid && f['nome'].touched && f['nome'].errors?.['required']">
+      Nome é obrigatório.
+    </small>
+    <small *ngIf="f['nome'].invalid && f['nome'].touched && f['nome'].errors?.['minlength']">
+      Mínimo de 3 caracteres.
+    </small>
+  </label>
+
+  <label>
+    Email
+    <input type="email" formControlName="email" />
+    <small *ngIf="f['email'].invalid && f['email'].touched && f['email'].errors?.['required']">
+      Email é obrigatório.
+    </small>
+    <small *ngIf="f['email'].invalid && f['email'].touched && f['email'].errors?.['email']">
+      Formato de email inválido.
+    </small>
+  </label>
+
+  <fieldset formGroupName="endereco" style="margin-top:12px">
+    <legend>Endereço</legend>
+
+    <label>
+      Rua
+      <input type="text" formControlName="rua" />
+      <small *ngIf="e['rua'].invalid && e['rua'].touched">Rua é obrigatória.</small>
+    </label>
+
+    <label>
+      Cidade
+      <input type="text" formControlName="cidade" />
+      <small *ngIf="e['cidade'].invalid && e['cidade'].touched">Cidade é obrigatória.</small>
+    </label>
+  </fieldset>
+
+  <button type="submit" [disabled]="form.invalid">Enviar</button>
+</form>
+
+<pre>{{ form.value | json }}</pre>
