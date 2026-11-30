@@ -1,0 +1,13 @@
+<h2>Usuários</h2>
+
+<p>Total: {{ (users$ | async)?.length ?? 0 }}</p>
+
+<ng-container *ngIf="users$ | async as users">
+  <ul *ngIf="users.length; else vazio">
+    <li *ngFor="let u of users">
+      {{ u.nome }} — {{ u.email }}
+      <button type="button" (click)="remove(u.id)">Excluir</button>
+    </li>
+  </ul>
+  <ng-template #vazio><p>Nenhum usuário.</p></ng-template>
+</ng-container>

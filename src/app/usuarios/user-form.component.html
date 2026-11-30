@@ -1,0 +1,27 @@
+<h3>Novo usuário</h3>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <label>
+    Nome
+    <input type="text" formControlName="nome" />
+    <small *ngIf="f['nome'].invalid && f['nome'].touched && f['nome'].errors?.['required']">
+      Nome é obrigatório.
+    </small>
+    <small *ngIf="f['nome'].invalid && f['nome'].touched && f['nome'].errors?.['minlength']">
+      Mínimo de 3 caracteres.
+    </small>
+  </label>
+
+  <label>
+    Email
+    <input type="email" formControlName="email" />
+    <small *ngIf="f['email'].invalid && f['email'].touched && f['email'].errors?.['required']">
+      Email é obrigatório.
+    </small>
+    <small *ngIf="f['email'].invalid && f['email'].touched && f['email'].errors?.['email']">
+      Formato de email inválido.
+    </small>
+  </label>
+
+  <button type="submit" [disabled]="form.invalid">Salvar</button>
+</form>
