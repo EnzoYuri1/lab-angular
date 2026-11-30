@@ -1,9 +1,10 @@
-# Laboratórios de Angular — Lab 1 e Lab 2
+# Laboratórios de Angular — Lab 1, Lab 2 e Lab 3
 
 Atividades acadêmicas em um único projeto Angular 22 (componentes standalone):
 
 - **Lab 1 – Fundamentos:** lista de tarefas com data binding, diretivas, service e rotas.
 - **Lab 2 – Reactive Forms:** formulário de cadastro com validações e grupo aninhado.
+- **Lab 3 – DI e Serviços Avançados:** serviço de usuários com estado reativo, escopo singleton vs. provider local.
 
 ## Sumário
 
@@ -12,6 +13,7 @@ Atividades acadêmicas em um único projeto Angular 22 (componentes standalone):
 - [Estrutura](#estrutura)
 - [Lab 1 – Lista de Tarefas](#lab-1--lista-de-tarefas)
 - [Lab 2 – Reactive Forms](#lab-2--reactive-forms)
+- [Lab 3 – DI e Serviços Avançados](#lab-3--di-e-serviços-avançados)
 - [Separação de responsabilidades](#separação-de-responsabilidades)
 - [Nota técnica (Angular 22)](#nota-técnica-angular-22)
 
@@ -22,6 +24,8 @@ Atividades acadêmicas em um único projeto Angular 22 (componentes standalone):
 | `/`      | `HomeComponent`     | Lista de tarefas, contador e saudação    |
 | `/sobre` | `SobreComponent`    | Página Sobre                             |
 | `/form`  | `FormUserComponent` | Cadastro com Reactive Forms              |
+| `/usuarios` | `UsersPageComponent` | Usuários com o serviço singleton (global) |
+| `/usuarios-isolado` | `UsersPageIsoladaComponent` | Usuários com instância própria do serviço |
 | `**`     | —                   | Redireciona para Home                    |
 
 ## Como executar
@@ -42,7 +46,9 @@ src/
 ├── app/
 │   ├── core/
 │   │   ├── tarefa.service.ts       # service, HttpClient e contrato Tarefa
-│   │   └── tarefa.service.spec.ts
+│   │   ├── tarefa.service.spec.ts
+│   │   ├── users.service.ts        # Lab 3: CRUD de usuários com BehaviorSubject
+│   │   └── users.service.spec.ts
 │   ├── home/                       # Lab 1: página Home
 │   │   ├── home.component.ts       # estado, handlers e carregamento do JSON
 │   │   ├── home.component.html     # data binding e diretivas
@@ -56,12 +62,17 @@ src/
 │   │   ├── form-user.component.ts  # FormGroup, validadores, getters e onSubmit
 │   │   ├── form-user.component.html
 │   │   └── form-user.component.css # bordas de validação e mensagens de erro
+│   ├── usuarios/                   # Lab 3: DI e serviços
+│   │   ├── users-list.component.*          # lista reativa com AsyncPipe
+│   │   ├── user-form.component.*           # Reactive Forms que chama add()
+│   │   ├── users-page.component.*          # página com o serviço global
+│   │   └── users-page-isolada.component.*  # página com providers local
 │   ├── app.component.ts            # componente principal
 │   ├── app.component.html          # cabeçalho, navegação e router-outlet
 │   ├── app.component.css
 │   ├── app.component.spec.ts
 │   ├── app.config.ts               # provideRouter e provideHttpClient
-│   └── app.routes.ts               # rotas Home, Sobre, Form e wildcard
+│   └── app.routes.ts               # rotas Home, Sobre, Form, Usuários e wildcard
 ├── assets/
 │   └── tarefas.json                # fonte dos dados das tarefas
 ├── index.html
@@ -143,6 +154,37 @@ Formulário de cadastro em `/form` (`FormUserComponent`), construído com Reacti
 | `*ngIf` com `invalid && touched`         | `form-user.component.html`   | exibir mensagens de erro no momento certo                   |
 | Classes `ng-invalid` / `ng-touched`      | `form-user.component.css`    | estilizar os inputs conforme o estado de validação          |
 | `JsonPipe`                               | `form-user.component.html`   | exibir `form.value` em tempo real                           |
+
+---
+
+## Lab 3 – DI e Serviços Avançados
+
+Serviço de usuários com CRUD em memória (`core/users.service.ts`), injetado em vários componentes de `usuarios/`.
+
+### Funcionalidades
+
+- `UsersService` com `list`, `getById`, `add`, `update` e `remove`, sempre de forma imutável.
+- Formulário (`UserFormComponent`) com validação de `nome` e `email`; ao salvar, chama `add()` e reseta.
+- Lista (`UsersListComponent`) que atualiza sozinha via `users$ | async`, com total e botão **Excluir**.
+- Duas páginas: `/usuarios` (serviço singleton) e `/usuarios-isolado` (instância própria do serviço).
+
+### Conceitos aplicados
+
+| Recurso                       | Onde                                      | Para quê                                                      |
+| ----------------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `@Injectable`                 | `core/users.service.ts`                   | declarar o serviço injetável                                  |
+| `providedIn: 'root'`          | `core/users.service.ts`                   | uma única instância (singleton) para toda a aplicação         |
+| `providers` local             | `users-page-isolada.component.ts`         | nova instância do serviço apenas para a página isolada        |
+| `BehaviorSubject`             | `core/users.service.ts`                   | guardar o estado e emitir a lista a cada alteração            |
+| `AsyncPipe`                   | `users-list.component.html`               | assinar `users$` e atualizar a tela sem `subscribe` manual    |
+| Reactive Forms                | `user-form.component.ts`                  | validar e enviar o novo usuário                               |
+
+### Como verificar o escopo
+
+1. Acesse `/usuarios-isolado` e adicione um usuário: ele aparece só nessa página.
+2. Vá para `/usuarios`: o usuário **não** aparece (instância diferente).
+3. Adicione outro usuário em `/usuarios`, navegue para outra rota e volte: ele continua na lista (singleton).
+4. Em `/usuarios-isolado` o estado é recriado a cada visita, pois a instância vive com o componente.
 
 ---
 
